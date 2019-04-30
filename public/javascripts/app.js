@@ -1,6 +1,7 @@
 new Vue({
     el: '#app',
     data: {
+        loading: true,
         title: 'ROSDS Real Robot CLIENT',
         status: false,
         robot_url: '',
@@ -41,5 +42,12 @@ new Vue({
         robot_url_text: function() {
             return this.robot_url == '' ? '-- none --' : this.robot_url
         }
+    },
+    beforeMount() {
+        axios.get('/status').then((res) => {
+            this.loading = false
+        }).catch((err) => {
+
+        })
     }
 })

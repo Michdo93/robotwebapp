@@ -19,7 +19,7 @@
 </head>
 
 <body>
-  <div id="app">
+  <div id="app" v-show="!loading">
     <h2 class="text-center">Welcome to <u>{{ title }}</u></h2>
 
     <!-- Form -->
@@ -51,10 +51,10 @@
 
         <p>Device name: <span class="font-weight-bold">{{ device_name }}</span></p>
 
-        <p style="word-break:break-all" href="#">
+        <p style="word-break:break-all">
           Robot URL:
           <br>
-          <a v-if="status" href="#" @click.prevent="">{{ robot_url }}</a>
+          <a v-if="status" :href="robot_url" @click.prevent="">{{ robot_url }}</a>
           <span v-else="" class="text-muted">{{ robot_url_text }}</span>
         </p>
 

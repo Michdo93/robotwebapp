@@ -1,14 +1,33 @@
+// express
 var express = require('express')
 var router = express.Router()
+
+// file system
+var fs = require('fs')
+
+// child processes
 const spawn = require('child_process').spawn
 const spawnSync = require('child_process').spawnSync
 
-/* GET home page. */
+// some globals =)
+const ETCHOSTS = '/etc/hosts'
+const ADDEDBYHUSARNET = '# managed by Husarnet'
+const ADDEDBYTC = '# Added by Theconstruct'
+
+///////////////////
+// define routes //
+///////////////////
 router.get('/', function (req, res, next) {
   res.render('index', { title: 'Express' })
 })
 
 router.get('/status', function (req, res, next) {
+  fs.readFile(ETCHOSTS, function (err, data) {
+    if (err) throw err;
+    if(data.indexOf(ADDEDBYHUSARNET) >= 0){
+     console.log(data)
+    }
+  });
   res.send({
     result: true,
     message: '',
@@ -43,6 +62,9 @@ router.post('/', function (req, res) {
   res.send({ result: true, message: 'Done!' })
 })
 
+////////////////////
+// helper methods //
+////////////////////
 const turnOn = function(deviceName) {
   // change /etc/hosts
   script = ['./scripts/set_etc_hosts_mode.py', 'RemoteMode', deviceName]
@@ -107,4 +129,7 @@ const executeSyncScript = function(script) {
   return obj
 }
 
+/////////
+// end //
+/////////
 module.exports = router
