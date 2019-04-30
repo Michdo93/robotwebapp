@@ -2,13 +2,81 @@
 
 <head>
   <title>Express</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
+    integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
   <link rel="stylesheet" href="/stylesheets/style.css">
   <script src="javascripts/vue.js"></script>
+  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"
+    integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous">
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"
+    integrity="sha384-ApNbgh9B+Y1QKtv3Rn7W3mgPxhU9K/ScQsAP7hUibX39j7fakFPskvXusvfa0b4Q" crossorigin="anonymous">
+  </script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"
+    integrity="sha384-JZR6Spejh4U02d8jOt6vLEHfe/JQGiRRSQQxSfFWpi1MquVdAyjUar5+76PVCmYl" crossorigin="anonymous">
+  </script>
 </head>
 
 <body>
-  <h1>Express</h1>
-  <p>Welcome to Express</p>
+  <div id="app">
+    <h2 class="text-center">Welcome to <u>{{ title }}</u></h2>
+
+    <!-- Form -->
+    <div class="row mt-5">
+      <div class="col-md-4 offset-md-4">
+        <h3 class="text-center pb-3">Connect to ROSDS</h3>
+        <form action="" class="form text-center">
+          <div class="form-group">
+            <label for="">Device name</label>
+            <input type="text" class="form-control" placeholder="e.g: MyRobot" v-model="device_name">
+            <small class="form-text text-muted">The desired name for your robot device</small>
+          </div>
+          <div class="form-group">
+            <button v-show="!status" class="btn btn-primary" @click.prevent="turnOn">Turn On</button>
+            <button v-show="status" class="btn btn-secondary" @click.prevent="turnOff">Turn Off</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="row mt-5">
+      <div class="col-md-4 offset-md-4 text-center" style="border:1px solid #333">
+        <h3 class="">Status</h3>
+        <p>Connection: <span class="text-center" :class="{'text-success font-weight-bold': status, 'text-secondary': !status}">{{ status_text }}</span></p>
+        <p>Device name: <span class="font-weight-bold">{{ device_name }}</span></p>
+        <p style="word-break:break-all">Robot URL: <span class="text-primary font-weight-bold" style="text-decoration: underline;">{{ robot_url }}</span></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    new Vue({
+      el: '#app',
+      data: {
+        title: 'ROSDS Real Robot CLIENT',
+        status: false,
+        robot_url: '',
+        device_name: 'my_device'
+      },
+      methods: {
+        turnOn() {
+          this.status = true
+          this.robot_url = 'https://app.husarnet.com/husarnet/fc945744c271a125cea12bc5'
+        },
+        turnOff() {
+          this.status = false
+          this.robot_url = ''
+        }
+      },
+      computed: {
+        status_text: function () {
+          return this.status ? 'Connected' : 'Disconnected'
+        }
+      }
+    })
+  </script>
 </body>
 
 </html>
