@@ -46,8 +46,8 @@ router.post('/', function (req, res) {
 const turnOn = function(deviceName) {
   // change /etc/hosts
   script = ['./scripts/set_etc_hosts_mode.py', 'RemoteMode', deviceName]
-  ret = executeSyncScript(script.join(' '))
-  if (![0, null].includes(ret.output)) {
+  ret = executeSyncScript(script[0], script.splice(1))
+  if (![0, null].includes(ret.output) || (ret.error != undefined)) {
     return {
       result: false,
       message: 'Something went wrong, please try again or contact us',
@@ -58,7 +58,7 @@ const turnOn = function(deviceName) {
   // get URL
   script = './scripts/husarnet_url.sh'
   ret = executeSyncScript(script)
-  if (![0, null].includes(ret.output)) {
+  if (![0, null].includes(ret.output) || (ret.error != undefined)) {
     return {
       result: false,
       message: 'Something went wrong, please try again or contact us',
@@ -78,12 +78,12 @@ const turnOn = function(deviceName) {
 const turnOff = function(deviceName) {
   // change /etc/hosts
   script = ['./scripts/set_etc_hosts_mode.py', 'AutoMode', deviceName]
-  ret = executeSyncScript(script.join(' '))
-  if (![0, null].includes(ret.output)) {
+  ret = executeSyncScript(script[0], script.splice(1))
+  if (![0, null].includes(ret.output) || (ret.error != undefined)) {
     return {
       result: false,
       message: 'Something went wrong, please try again or contact us',
-      details: ret.err
+      details: ret.err + ret.error
     }
   }
 
@@ -96,12 +96,15 @@ const turnOff = function(deviceName) {
 }
 
 const executeSyncScript = function(script) {
+  console.log(script)
   let ret = spawnSync(script)
-  return {
+  obj = {
     output: ret.status,
     out: ret.stdout == null ? '' : ret.stdout.toString(),
     err: ret.stderr == null ? '' : ret.stderr.toString()
   }
+  console.log(obj)
+  return obj
 }
 
 module.exports = router
