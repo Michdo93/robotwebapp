@@ -8,6 +8,15 @@ router.get('/', function (req, res, next) {
   res.render('index', { title: 'Express' })
 })
 
+router.get('/status', function (req, res, next) {
+  res.send({
+    result: true,
+    message: '',
+    details: '',
+    data: {}
+  })
+})
+
 router.post('/', function (req, res) {
   let obj = req.body
   let script = []
@@ -61,7 +70,8 @@ const turnOn = function(deviceName) {
   return {
     result: true,
     message: 'Success',
-    details: ''
+    details: '',
+    data: { url: ret.err.split(' ')[2] }
   }
 }
 

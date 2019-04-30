@@ -12,7 +12,7 @@ new Vue({
             axios.post('/', data).then((res) => {
                 if (res.data.result) {
                     this.status = true
-                    this.robot_url = 'some url goes here'
+                    this.robot_url = res.data.data.url
                 } else {
                     alert(res.data.message + ': ' + res.data.details)
                 }
@@ -36,7 +36,7 @@ new Vue({
     },
     computed: {
         status_text: function () {
-            return this.status ? 'Connected' : 'Disconnected'
+            return this.status ? 'Ready!' : 'Disconnected'
         },
         robot_url_text: function() {
             return this.robot_url == '' ? '-- none --' : this.robot_url
