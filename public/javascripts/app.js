@@ -10,19 +10,25 @@ new Vue({
         turnOn() {
             let data = { request: 'turnon', args: { deviceName: this.device_name } }
             axios.post('/', data).then((res) => {
-                this.status = true
-                this.robot_url = 'some url goes here'
+                if (res.data.result) {
+                    this.status = true
+                    this.robot_url = 'some url goes here'
+                } else {
+                    alert(res.data.message + ': ' + res.data.details)
+                }
             }).catch((error) => {
                 alert('Something went wrong, please try again')
             })
-            this.status = true
-            this.robot_url = 'https://app.husarnet.com/husarnet/fc945744c271a125cea12bc5'
         },
         turnOff() {
             let data = { request: 'turnoff', args: { deviceName: this.device_name } }
             axios.post('/', data).then((res) => {
-                this.status = false
-                this.robot_url = ''
+                if (res.data.result) {
+                    this.status = false
+                    this.robot_url = ''
+                } else {
+                    alert(res.data.message + ': ' + res.data.details)
+                }
             }).catch((error) => {
                 alert('Something went wrong, please try again')
             })
