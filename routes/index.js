@@ -117,9 +117,10 @@ const turnOff = function(deviceName) {
   }
 }
 
-const executeSyncScript = function(script) {
+const executeSyncScript = function(script, args) {
   console.log(script)
-  let ret = spawnSync(script)
+  console.log(args)
+  let ret = spawnSync(script, args)
   obj = {
     output: ret.status,
     out: ret.stdout == null ? '' : ret.stdout.toString(),
