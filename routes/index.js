@@ -2,7 +2,8 @@
 var express = require('express')
 var router = express.Router()
 
-// file system
+// system
+var os = require('os')
 var fs = require('fs')
 
 // child processes
@@ -23,17 +24,18 @@ router.get('/', function (req, res, next) {
 
 router.get('/status', function (req, res, next) {
   fs.readFile(ETCHOSTS, function (err, data) {
+    let ready = false
     if (err) throw err;
     if(data.indexOf(ADDEDBYHUSARNET) >= 0){
-     console.log(data)
+      ready = true
     }
+    res.send({
+      result: true,
+      message: '',
+      details: '',
+      data: {ready: ready, hostname: os.hostname()}
+    })
   });
-  res.send({
-    result: true,
-    message: '',
-    details: '',
-    data: {}
-  })
 })
 
 router.post('/', function (req, res) {
@@ -118,15 +120,12 @@ const turnOff = function(deviceName) {
 }
 
 const executeSyncScript = function(script, args) {
-  console.log(script)
-  console.log(args)
   let ret = spawnSync(script, args)
   obj = {
     output: ret.status,
     out: ret.stdout == null ? '' : ret.stdout.toString(),
     err: ret.stderr == null ? '' : ret.stderr.toString()
   }
-  console.log(obj)
   return obj
 }
 

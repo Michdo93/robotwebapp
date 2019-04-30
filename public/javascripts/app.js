@@ -4,11 +4,13 @@ new Vue({
         loading: true,
         title: 'ROSDS Real Robot CLIENT',
         status: false,
+        status_old: false,
         robot_url: '',
         device_name: 'my_device'
     },
     methods: {
         turnOn() {
+            this.status_old = false
             let data = { request: 'turnon', args: { deviceName: this.device_name } }
             axios.post('/', data).then((res) => {
                 if (res.data.result) {
@@ -22,6 +24,7 @@ new Vue({
             })
         },
         turnOff() {
+            this.status_old = false
             let data = { request: 'turnoff', args: { deviceName: this.device_name } }
             axios.post('/', data).then((res) => {
                 if (res.data.result) {
@@ -37,7 +40,7 @@ new Vue({
     },
     computed: {
         status_text: function () {
-            return this.status ? 'Ready!' : 'Disconnected'
+            return this.status ? 'Ready!' : 'Not ready'
         },
         robot_url_text: function() {
             return this.robot_url == '' ? '-- none --' : this.robot_url
@@ -45,6 +48,13 @@ new Vue({
     },
     beforeMount() {
         axios.get('/status').then((res) => {
+            let data = res.data.data
+            this.device_name = data.hostname
+            if (data.ready) {
+                this.status_old = true
+                this.status = true
+                this.robot_url = '-- empty --'
+            }
             this.loading = false
         }).catch((err) => {
 

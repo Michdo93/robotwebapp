@@ -2,6 +2,8 @@
 
 <head>
   <title>Express</title>
+
+  <!-- Script -->
   <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css"
     integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
   <link rel="stylesheet" href="/stylesheets/style.css">
@@ -32,9 +34,12 @@
             <input type="text" class="form-control" placeholder="e.g: MyRobot" v-model="device_name" :readonly="status">
             <small class="form-text text-muted">The desired name for your robot device</small>
           </div>
-          <div class="form-group">
+          <div class="form-group text-center">
             <button v-show="!status" class="btn btn-primary" @click.prevent="turnOn">Turn On</button>
             <button v-show="status" class="btn btn-secondary" @click.prevent="turnOff">Turn Off</button>
+            <br><br>
+            <small class="bg-warning" v-show="status_old">This connection may be old!
+              In case you want to use ROS standalone, just turn it off</small>
           </div>
         </form>
       </div>
@@ -61,8 +66,7 @@
       </div>
     </div>
   </div>
-
-  <!-- Script -->
+  <!-- Scripts -->
   <script src="javascripts/app.js"></script>
 </body>
 
