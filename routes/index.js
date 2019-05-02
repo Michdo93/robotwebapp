@@ -6,6 +6,9 @@ var router = express.Router()
 var os = require('os')
 var fs = require('fs')
 
+// test connection
+var ping = require('ping')
+
 // child processes
 const spawn = require('child_process').spawn
 const spawnSync = require('child_process').spawnSync
@@ -14,6 +17,7 @@ const spawnSync = require('child_process').spawnSync
 const ETCHOSTS = '/etc/hosts'
 const ADDEDBYHUSARNET = '# managed by Husarnet'
 const ADDEDBYTC = '# Added by Theconstruct'
+const SOURCE = '/usr/share/rosds_connector/source.sh'
 
 ///////////////////
 // define routes //
@@ -26,16 +30,27 @@ router.get('/status', function (req, res, next) {
   fs.readFile(ETCHOSTS, function (err, data) {
     let ready = false
     if (err) throw err;
-    if(data.indexOf(ADDEDBYHUSARNET) >= 0){
+    if (data.indexOf(ADDEDBYHUSARNET) >= 0) {
       ready = true
     }
     res.send({
       result: true,
       message: '',
       details: '',
-      data: {ready: ready, hostname: os.hostname()}
+      data: { ready: ready, hostname: os.hostname() }
     })
   });
+})
+
+router.get('/ping', function (req, res, next) {
+  ping.promise.probe('rosds_computer', { timeout: 2 }).then((res) => {
+    res.send({
+      result: true,
+      message: '',
+      details: '',
+      data: { connected: res.alive, time: res.avg }
+    })
+  })
 })
 
 router.post('/', function (req, res) {
@@ -43,7 +58,7 @@ router.post('/', function (req, res) {
   let script = []
 
   // select and execute script
-  switch(obj.request) {
+  switch (obj.request) {
     // Turn ON
     case 'turnon':
       res.send(turnOn(obj.args.deviceName))
@@ -67,7 +82,13 @@ router.post('/', function (req, res) {
 ////////////////////
 // helper methods //
 ////////////////////
-const turnOn = function(deviceName) {
+const turnOn = function (deviceName) {
+  // change source.sh
+  // NAME_OF_YOUR_DEVICE=$HOSTNAME
+  fs.writeFileSync(SOURCE, 'export ROS_IPV6=on')
+  fs.appendFileSync(SOURCE, '\nexport ROS_HOSTNAME=' + deviceName)
+  fs.appendFileSync(SOURCE, '\nexport ROS_MASTER_URI=http://master:11311')
+
   // change /etc/hosts
   script = ['/usr/share/rosds_connector/scripts/set_etc_hosts_mode.py', 'RemoteMode', deviceName]
   ret = executeSyncScript(script[0], script.splice(1))
@@ -101,7 +122,7 @@ const turnOn = function(deviceName) {
   }
 }
 
-const turnOff = function(deviceName) {
+const turnOff = function (deviceName) {
   // change /etc/hosts
   script = ['/usr/share/rosds_connector/scripts/set_etc_hosts_mode.py', 'AutoMode', deviceName]
   ret = executeSyncScript(script[0], script.splice(1))
@@ -122,7 +143,7 @@ const turnOff = function(deviceName) {
   }
 }
 
-const executeSyncScript = function(script, args) {
+const executeSyncScript = function (script, args) {
   let ret = spawnSync(script, args)
   obj = {
     output: ret.status,
