@@ -69,7 +69,7 @@ router.post('/', function (req, res) {
 ////////////////////
 const turnOn = function(deviceName) {
   // change /etc/hosts
-  script = ['./scripts/set_etc_hosts_mode.py', 'RemoteMode', deviceName]
+  script = ['/usr/share/rosds_connector/scripts/set_etc_hosts_mode.py', 'RemoteMode', deviceName]
   ret = executeSyncScript(script[0], script.splice(1))
   console.log(ret)
   if (![0, null].includes(ret.output) || (ret.error != undefined)) {
@@ -81,7 +81,7 @@ const turnOn = function(deviceName) {
   }
 
   // get URL
-  script = './scripts/husarnet_url.sh'
+  script = '/usr/share/rosds_connector/scripts/husarnet_url.sh'
   ret = executeSyncScript(script)
   console.log(ret)
   if (![0, null].includes(ret.output) || (ret.error != undefined)) {
@@ -103,7 +103,7 @@ const turnOn = function(deviceName) {
 
 const turnOff = function(deviceName) {
   // change /etc/hosts
-  script = ['./scripts/set_etc_hosts_mode.py', 'AutoMode', deviceName]
+  script = ['/usr/share/rosds_connector/scripts/set_etc_hosts_mode.py', 'AutoMode', deviceName]
   ret = executeSyncScript(script[0], script.splice(1))
   console.log(ret)
   if (![0, null].includes(ret.output) || (ret.error != undefined)) {
