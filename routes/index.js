@@ -71,6 +71,7 @@ const turnOn = function(deviceName) {
   // change /etc/hosts
   script = ['./scripts/set_etc_hosts_mode.py', 'RemoteMode', deviceName]
   ret = executeSyncScript(script[0], script.splice(1))
+  console.log(ret)
   if (![0, null].includes(ret.output) || (ret.error != undefined)) {
     return {
       result: false,
@@ -82,6 +83,7 @@ const turnOn = function(deviceName) {
   // get URL
   script = './scripts/husarnet_url.sh'
   ret = executeSyncScript(script)
+  console.log(ret)
   if (![0, null].includes(ret.output) || (ret.error != undefined)) {
     return {
       result: false,
@@ -103,6 +105,7 @@ const turnOff = function(deviceName) {
   // change /etc/hosts
   script = ['./scripts/set_etc_hosts_mode.py', 'AutoMode', deviceName]
   ret = executeSyncScript(script[0], script.splice(1))
+  console.log(ret)
   if (![0, null].includes(ret.output) || (ret.error != undefined)) {
     return {
       result: false,
