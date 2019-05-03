@@ -21,13 +21,14 @@
 </head>
 
 <body>
-  <div id="app" v-show="!loading">
-    <h2 class="text-center">Welcome to <u>{{ title }}</u></h2>
+  <div id="app" v-show="!loading" class="text-center">
+    <h3 class="text-center">Welcome to <u>{{ title }}</u></h3>
+    <br>
+    <img src="./images/rosds.png" width="250" />
 
     <!-- Form -->
-    <div class="row mt-5">
+    <div class="row mt-3">
       <div class="col-md-4 offset-md-4">
-        <h3 class="text-center pb-3">Connect to ROSDS</h3>
         <form action="" class="form text-center">
           <div class="form-group">
             <label for="">Device name</label>
@@ -67,6 +68,9 @@
           <span v-else="" class="text-muted">{{ robot_url_text }}</span>
         </p>
 
+      </div>
+      <div class="col-md-4 offset-md-4 text-center mt-3">
+        <a href="http://www.theconstructsim.com" target="_blank">Provided by TheConstructSim</a>
       </div>
     </div>
   </div>
