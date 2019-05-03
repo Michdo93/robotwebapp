@@ -6,18 +6,17 @@ var router = express.Router()
 var os = require('os')
 var fs = require('fs')
 
-// test connection
-var ping = require('ping')
-
 // child processes
 const spawn = require('child_process').spawn
 const spawnSync = require('child_process').spawnSync
 
-// some globals =)
+// some paths =)
 const ETCHOSTS = '/etc/hosts'
+const SOURCE = '/usr/share/rosds_connector/source.sh'
+// some strings =)
 const ADDEDBYHUSARNET = '# managed by Husarnet'
 const ADDEDBYTC = '# Added by Theconstruct'
-const SOURCE = '/usr/share/rosds_connector/source.sh'
+const PING_UNKNOWN = 'unknown host'
 
 ///////////////////
 // define routes //
@@ -43,14 +42,25 @@ router.get('/status', function (req, res, next) {
 })
 
 router.get('/ping', function (req, res, next) {
-  ping.promise.probe('rosds_computer', { timeout: 2 }).then((res) => {
+  ping_response_out = spawnSync('/usr/share/rosds_connector/scripts/ping_rosds.sh').stdout.toString()
+  ping_response_err = spawnSync('/usr/share/rosds_connector/scripts/ping_rosds.sh').stderr.toString()
+  console.log(ping_response_out)
+  console.log(ping_response_err)
+  if (ping_response_out.includes(PING_UNKNOWN) || ping_response_err.includes(PING_UNKNOWN)) {
     res.send({
       result: true,
       message: '',
       details: '',
-      data: { connected: res.alive, time: res.avg }
+      data: { connected: false, latency: -1 }
     })
-  })
+  } else {
+    res.send({
+      result: true,
+      message: ping_response_out,
+      details: ping_response_err,
+      data: { connected: true, latency: ping_response_out.split('\n')[1].split(' ')[6].split('=')[1] }
+    })
+  }
 })
 
 router.post('/', function (req, res) {

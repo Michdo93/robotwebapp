@@ -6,7 +6,9 @@ new Vue({
         status: false,
         status_old: false,
         robot_url: '',
-        device_name: 'my_device'
+        device_name: 'my_device',
+        pingInterval: null,
+        lastPing: null
     },
     methods: {
         turnOn() {
@@ -36,14 +38,35 @@ new Vue({
             }).catch((error) => {
                 alert('Something went wrong, please try again')
             })
+        },
+        doPing() {
+            if (this.status || this.status_old) {
+                axios.get('/ping').then((res) => {
+                    if(res.data.data.connected) {
+                        this.status_old = false
+                        this.lastPing = res.data.data.latency
+                    }
+                }).catch((err) => {
+
+                })
+            }
         }
     },
     computed: {
         status_text: function () {
             return this.status ? 'Ready!' : 'Not ready'
         },
-        robot_url_text: function() {
+        robot_url_text: function () {
             return this.robot_url == '' ? '-- none --' : this.robot_url
+        },
+        latencyStyle: function() {
+            if (this.lastPing < 150) {
+                return 'color:green'
+            }
+            if (this.lastPing < 500) {
+                return 'color:orange'
+            }
+            return 'color:red;'
         }
     },
     beforeMount() {
@@ -59,5 +82,8 @@ new Vue({
         }).catch((err) => {
 
         })
+    },
+    created() {
+        this.pingInterval = window.setInterval(this.doPing, 1000)
     }
 })

@@ -51,8 +51,12 @@
 
         <h3 class="">Status</h3>
 
-        <p>Connection: <span class="text-center"
-            :class="{'text-success font-weight-bold': status, 'text-secondary': !status}">{{ status_text }}</span></p>
+        <p>
+          Connection:
+          <span class="text-center" :class="{'text-secondary': !status}">{{ status_text }}</span>
+          <span v-if="(lastPing != null) && (status)" :style="latencyStyle">({{ lastPing }} ms)</span>
+          <span v-else class="text-muted">(No communication)</span>
+        </p>
 
         <p>Device name: <span class="font-weight-bold">{{ device_name }}</span></p>
 
