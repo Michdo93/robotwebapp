@@ -123,13 +123,27 @@ const turnOn = function (deviceName) {
     }
   }
 
+  // We check that the URL data has the correct format
+  url_array = ret.err.split(' ')
+  if (url_array[0] == "Go")
+  {
+    // This is only when the hostname given already is insid ethe etc hosts
+    url_address = url_array[2]
+  }else if(url_array[0] == "sudo:"){
+    // This is due to removing the etc host names first and not finding them
+    url_address = url_array[7]
+  }else{
+    url_address = "Sorry but errors happen...Please contact info@theconstructsim.coml"
+  }
+
   // Done
   return {
     result: true,
     message: 'Success',
     details: '',
-    data: { url: ret.err.split(' ')[2] }
+    data: { url: url_address }
   }
+
 }
 
 const turnOff = function (deviceName) {
